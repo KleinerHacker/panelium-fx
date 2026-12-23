@@ -17,10 +17,10 @@ plugins {
     `java-library`
     `maven-publish`
     id("org.openjfx.javafxplugin") version "0.1.0"
-    id("org.jetbrains.dokka") version "2.2.0"
+    id("org.jetbrains.dokka") version "2.3.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.9"
-    id("com.github.jk1.dependency-license-report") version "3.1.5"
     id("org.cyclonedx.bom") version "3.6.1"
+    id("com.github.jk1.dependency-license-report") version "3.1.6"
     id("app.cash.licensee") version "1.14.1"
 }
 
