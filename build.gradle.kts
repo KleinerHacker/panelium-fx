@@ -37,14 +37,6 @@ java {
     withSourcesJar()
 }
 
-// The library ships without a module-info.java; give it a stable Automatic-Module-Name so that
-// consumers on the module path get a name derived from the project rather than the jar file name.
-tasks.jar {
-    manifest {
-        attributes("Automatic-Module-Name" to "org.pcsoft.framework.panelium.fx")
-    }
-}
-
 // Publishes the library (main jar + sources jar) to GitHub Packages so it can be consumed via
 // Maven/Gradle. Credentials come from the environment - GITHUB_TOKEN is provided by GitHub
 // Actions automatically; locally they fall back to empty strings, which simply makes `publish`
@@ -80,6 +72,16 @@ publishing {
 
 kotlin {
     jvmToolchain(25)
+}
+
+// All production code is Kotlin, so javac only compiles module-info.java. It has to see the Kotlin
+// output as part of the module, otherwise every exported package is reported as empty.
+tasks.named<JavaCompile>("compileJava") {
+    val kotlinClasses = layout.buildDirectory.dir("classes/kotlin/main")
+    dependsOn(tasks.named("compileKotlin"))
+    options.compilerArgumentProviders.add(CommandLineArgumentProvider {
+        listOf("--patch-module", "org.pcsoft.framework.panelium.fx=${kotlinClasses.get().asFile}")
+    })
 }
 
 javafx {

@@ -12,7 +12,7 @@ The artifacts are published to Maven Central under the group `org.pcsoft.framewo
 
     ```kotlin
     dependencies {
-        implementation("org.pcsoft.framework:panelium:0.5.0")
+        implementation("org.pcsoft.framework:panelium:0.5.1")
     }
     ```
 
@@ -22,7 +22,7 @@ The artifacts are published to Maven Central under the group `org.pcsoft.framewo
     <dependency>
         <groupId>org.pcsoft.framework</groupId>
         <artifactId>panelium</artifactId>
-        <version>0.5.0</version>
+        <version>0.5.1</version>
     </dependency>
     ```
 
@@ -30,6 +30,10 @@ JavaFX (`javafx.controls`, version 25 or newer, Java 25 or newer) is exposed
 transitively, so no additional JavaFX dependency is required for the public API types.
 Loading `ChromePane` or `ChromeCaptionBar` from FXML additionally requires the
 `javafx.fxml` module on the module path.
+
+The library is a named Java module (`org.pcsoft.framework.panelium.fx`). On the module path, add
+`requires org.pcsoft.framework.panelium.fx;` to your `module-info.java`. The packages
+`org.pcsoft.framework.panelium.chrome` and `org.pcsoft.framework.panelium.menupane` are exported.
 
 ## Entry points
 

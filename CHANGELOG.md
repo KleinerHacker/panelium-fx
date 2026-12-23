@@ -12,6 +12,15 @@ excluded.
 
 ## [UNRELEASED]
 
+## [0.5.1]
+
+### Added
+
+- The library is now a named Java module (`org.pcsoft.framework.panelium.fx`) with a
+  `module-info.java` instead of an automatic module. It exports `org.pcsoft.framework.panelium.chrome`
+  and `org.pcsoft.framework.panelium.menupane` and requires `javafx.controls`, `javafx.fxml` and
+  `kotlin.stdlib` transitively.
+
 ## [0.5.0]
 
 ### Added
