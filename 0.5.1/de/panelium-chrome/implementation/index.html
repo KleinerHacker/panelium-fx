@@ -975,6 +975,9 @@ Rahmenlinie, eine zusammensetzbare Titelleiste und den Inhaltsbereich.</p>
 mitgeliefert, sodass für die öffentlichen API-Typen keine zusätzliche JavaFX-Abhängigkeit
 nötig ist. Das Laden von <code>ChromePane</code> oder <code>ChromeCaptionBar</code> aus FXML erfordert
 zusätzlich das Modul <code>javafx.fxml</code> auf dem Modulpfad.</p>
+<p>Die Bibliothek ist ein benanntes Java-Modul (<code>org.pcsoft.framework.panelium.fx</code>). Auf dem Modulpfad
+genügt <code>requires org.pcsoft.framework.panelium.fx;</code> in der eigenen <code>module-info.java</code>. Die Pakete
+<code>org.pcsoft.framework.panelium.chrome</code> und <code>org.pcsoft.framework.panelium.menupane</code> werden exportiert.</p>
 <h2 id="einstiegspunkte">Einstiegspunkte<a class="headerlink" href="#einstiegspunkte" title="Permanent link">&para;</a></h2>
 <p>Es gibt drei Einstiegspunkte, die über eine gemeinsame Konfigurationsroutine alle
 dieselbe Rahmenstruktur erzeugen:</p>
