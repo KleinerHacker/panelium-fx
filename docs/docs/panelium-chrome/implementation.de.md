@@ -31,6 +31,10 @@ mitgeliefert, sodass für die öffentlichen API-Typen keine zusätzliche JavaFX-
 nötig ist. Das Laden von `ChromePane` oder `ChromeCaptionBar` aus FXML erfordert
 zusätzlich das Modul `javafx.fxml` auf dem Modulpfad.
 
+Die Bibliothek ist ein benanntes Java-Modul (`org.pcsoft.framework.panelium.fx`). Auf dem Modulpfad
+genügt `requires org.pcsoft.framework.panelium.fx;` in der eigenen `module-info.java`. Die Pakete
+`org.pcsoft.framework.panelium.chrome` und `org.pcsoft.framework.panelium.menupane` werden exportiert.
+
 ## Einstiegspunkte
 
 Es gibt drei Einstiegspunkte, die über eine gemeinsame Konfigurationsroutine alle

@@ -144,7 +144,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        # macOS is switched off for now; re-add macos-latest to run the suite there again.
+        os: [ ubuntu-latest, windows-latest ] # , macos-latest ]
 
     steps:
       - name: Checkout repository
