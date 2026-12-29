@@ -176,6 +176,11 @@ class FXMenuPane : StackPane() {
     /**
      * The distinguished first tab, drawn as a separate button before the strip, or `null` when the
      * component has no file tab. It is kept out of [tabs] and [visibleTabs] on purpose.
+     *
+     * Defaults to `null`, so no file button is shown unless a tab is set. Setting it back to `null`
+     * at runtime hides the button - it no longer takes up any space in the tab-strip row - and
+     * closes an open backstage. [backstageContent] is retained for when a file tab is set again.
+     * Disabling the file tab only disables its button, it does not hide it.
      */
     fun fileTabProperty(): ObjectProperty<FXMenuTab?> = viewModel.fileTab
 

@@ -44,6 +44,27 @@ menuPane.backstageContent = buildBackstagePanel()
   das die Backstage des Datei-Tabs zeigt.
 - `FXMenuTab.disabled` am Datei-Tab deaktiviert dessen Button, genau wie bei einem Leisten-Tab.
 
+#### Datei-Tab ausblenden
+
+Der Datei-Tab ist optional: `fileTab` ist standardmäßig `null`, ein Ribbon ohne ihn besteht also nur
+aus der Tab-Leiste. Braucht die Anwendung kein Datei-Menü, bleibt `fileTab` einfach ungesetzt (in
+FXML entfällt das Element `<fileTab>`).
+
+Zum Ausblenden zur Laufzeit wird `fileTab` auf `null` gesetzt. Der Button belegt dann keinen Platz
+mehr, die Tabs rücken an den Anfang der Zeile und eine geöffnete Backstage wird geschlossen.
+`backstageContent` bleibt erhalten, sodass die gemerkte Tab-Instanz genügt, um das Datei-Menü wieder
+einzublenden:
+
+```kotlin
+val fileTab = menuPane.fileTab
+
+menuPane.fileTab = null       // ausblenden
+menuPane.fileTab = fileTab    // wieder einblenden
+```
+
+Ein deaktivierter Datei-Tab wird nicht ausgeblendet; sein Button bleibt sichtbar, ist aber nicht
+anklickbar.
+
 ### Backstage-Overlay
 
 Ein Klick auf den Datei-Tab-Button öffnet die Backstage: `isFileTabActive` /

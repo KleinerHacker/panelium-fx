@@ -42,6 +42,25 @@ menuPane.backstageContent = buildBackstagePanel()
   backstage shows.
 - `FXMenuTab.disabled` on the file tab disables its button, exactly like a strip tab.
 
+#### Hiding the file tab
+
+The file tab is optional: `fileTab` is `null` by default, so a ribbon without it consists of the
+tab strip only. Leave `fileTab` unset (in FXML, omit the `<fileTab>` element) if the application
+needs no file menu.
+
+To hide it at runtime, set `fileTab` to `null`. The button no longer takes up any space, the tabs
+move to the leading edge and an open backstage is closed. `backstageContent` is retained, so
+keeping the tab instance is enough to bring the file menu back:
+
+```kotlin
+val fileTab = menuPane.fileTab
+
+menuPane.fileTab = null       // hide
+menuPane.fileTab = fileTab    // show again
+```
+
+Disabling the file tab does not hide it; its button stays visible but cannot be clicked.
+
 ### Backstage overlay
 
 Clicking the file-tab button opens the backstage: `isFileTabActive` / `fileTabActiveProperty()`
