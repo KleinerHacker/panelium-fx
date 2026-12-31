@@ -20,12 +20,16 @@ import javafx.beans.property.SimpleObjectProperty
 import javafx.scene.Node
 
 /**
- * State of a [ChromePane]: the hosted content node and whether the drop shadow is drawn. Window
- * operations stay in [ChromePane] / `WindowOps`, not here.
+ * State of a [ChromePane]: the hosted content node, whether the drop shadow is drawn and what the
+ * user may do with the window. Window operations stay in [ChromePane] / `WindowOps`, not here.
  */
 internal class ChromePaneViewModel : ViewModel {
 
     val content: ObjectProperty<Node?> = SimpleObjectProperty(this, "content", null)
 
     val shadowEnabled: BooleanProperty = SimpleBooleanProperty(this, "shadowEnabled", true)
+
+    val minimizable: BooleanProperty = SimpleBooleanProperty(this, "minimizable", true)
+
+    val maximizable: BooleanProperty = SimpleBooleanProperty(this, "maximizable", true)
 }

@@ -12,6 +12,10 @@
 
 package org.pcsoft.framework.panelium.chrome.internal
 
+import javafx.beans.binding.BooleanBinding
+import javafx.beans.binding.BooleanExpression
+import javafx.beans.property.BooleanProperty
+import javafx.beans.property.SimpleBooleanProperty
 import javafx.geometry.Rectangle2D
 import javafx.stage.Screen
 import javafx.stage.Stage
@@ -38,9 +42,23 @@ internal enum class ResizeEdge(
 /**
  * Window operation service for an undecorated [Stage]: move, edge/corner resize, minimize and
  * maximize/restore. All coordinates are screen coordinates. UI triggers (buttons, double-click)
- * are wired by later plans; this class only performs the operations.
+ * are wired by later plans; this class only performs the operations and says which of them the user
+ * may trigger.
  */
-internal class WindowOps(private val stage: Stage) {
+internal class WindowOps(
+    private val stage: Stage,
+    minimizable: BooleanProperty = SimpleBooleanProperty(true),
+    maximizable: BooleanProperty = SimpleBooleanProperty(true),
+) {
+
+    /** Whether the user may minimize the window. */
+    val minimizeAllowed: BooleanExpression = minimizable
+
+    /** Whether the user may maximize the window; it has to be resizable as well. */
+    val maximizeAllowed: BooleanBinding = maximizable.and(stage.resizableProperty())
+
+    /** `false` if both are locked, which leaves "close" as the only window action. */
+    val minimizeOrMaximizeAllowed: BooleanBinding = minimizeAllowed.or(maximizeAllowed)
 
     private var moveAnchorX = 0.0
     private var moveAnchorY = 0.0
@@ -53,8 +71,9 @@ internal class WindowOps(private val stage: Stage) {
 
     private var restoreBounds: Rectangle2D? = null
 
+    /** Whether the stage is maximized, by this service or from outside. */
     val isMaximized: Boolean
-        get() = restoreBounds != null
+        get() = stage.isMaximized
 
     fun startMove(screenX: Double, screenY: Double) {
         moveAnchorX = screenX
@@ -127,17 +146,21 @@ internal class WindowOps(private val stage: Stage) {
         if (isMaximized || stage.isFullScreen) return
         restoreBounds = Rectangle2D(stage.x, stage.y, stage.width, stage.height)
         val bounds = screenForStage().visualBounds
+        // Marked first, so that whoever follows the bounds of the normal state skips the ones set below.
+        stage.isMaximized = true
         stage.x = bounds.minX
         stage.y = bounds.minY
         stage.width = bounds.width
         stage.height = bounds.height
-        stage.isMaximized = true
     }
 
     fun restore() {
-        val previous = restoreBounds ?: return
+        if (!isMaximized) return
+        val previous = restoreBounds
         restoreBounds = null
         stage.isMaximized = false
+        // Maximized from outside there are no remembered bounds; the window system brings back its own.
+        if (previous == null) return
         stage.x = previous.minX
         stage.y = previous.minY
         stage.width = previous.width

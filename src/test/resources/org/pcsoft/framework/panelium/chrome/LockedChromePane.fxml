@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import org.pcsoft.framework.panelium.chrome.ChromePane?>
+
+<ChromePane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            minimizable="false" maximizable="false"/>

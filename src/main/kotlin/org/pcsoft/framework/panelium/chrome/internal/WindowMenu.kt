@@ -60,12 +60,12 @@ internal class WindowMenu(
             item(text("window.menu.size", "Size"), enabled = false) {},
             item(
                 text("window.menu.minimize", "Minimize"),
-                enabled = !fullScreen,
+                enabled = windowOps.minimizeAllowed.get() && !fullScreen,
                 accelerator = minimizeAccelerator(),
             ) { windowOps.minimize() },
             item(
                 text("window.menu.maximize", "Maximize"),
-                enabled = stage.isResizable && !maximized && !fullScreen,
+                enabled = windowOps.maximizeAllowed.get() && !maximized && !fullScreen,
             ) { windowOps.maximize() },
             SeparatorMenuItem(),
             item(

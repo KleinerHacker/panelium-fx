@@ -40,6 +40,8 @@ entirely with the assistance of artificial intelligence.
   automatically, wired to the window operations, with per-OS placement and a
   native-looking default style (Windows, macOS traffic lights, GNOME/Adwaita);
   override the detected platform with `ChromePane.captionOs`.
+- Lockable window actions: `ChromePane.minimizable` and `ChromePane.maximizable` restrict what the user may do, like
+  `Stage.resizable`; with both locked the caption bar shows "close" only.
 - Full CSS styling API for the frame: a bundled user-agent stylesheet for a complete
   default look, style classes and `:maximized` / `:fullscreen` / `:active` / `:inactive`
   pseudo-classes, and `-panelium-*` styleable properties covering the surface paint, the
@@ -143,6 +145,7 @@ A sources jar is published alongside the main artifact.
 | Window operations (move, resize, min/max/restore, full screen, shadow) | Done |
 | Composable caption bar (content slots, default title/icon, drag hit-testing) | Done |
 | OS-specific caption buttons (per-OS placement, native default style) | Done |
+| Lockable minimize and maximize (`minimizable`, `maximizable`) | Done |
 | Full CSS styling API and default user-agent stylesheet | Done |
 | Localised UI text (window menu, menu-pane context menu) | Done |
 | Headless UI test harness and coverage | Done |
