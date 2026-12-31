@@ -12,6 +12,8 @@ excluded.
 
 ## [UNRELEASED]
 
+## [0.5.2]
+
 ### Added
 
 - `ChromePane.minimizable` and `ChromePane.maximizable` (default `true`) restrict what the user may do with the window.
