@@ -12,6 +12,17 @@ excluded.
 
 ## [UNRELEASED]
 
+### Added
+
+- `ChromePane.minimizable` and `ChromePane.maximizable` (default `true`) restrict what the user may do with the window.
+  A locked action disables its button and its window menu entry; with both locked only "close" is shown.
+
+### Fixed
+
+- Maximizing marks the stage as maximized before its bounds change, so an application that remembers the normal bounds
+  of its window no longer takes over the size of the screen.
+- A window maximized through `Stage.isMaximized` counts as maximized: it can be restored and is not moved by its caption.
+
 ## [0.5.1]
 
 ### Added

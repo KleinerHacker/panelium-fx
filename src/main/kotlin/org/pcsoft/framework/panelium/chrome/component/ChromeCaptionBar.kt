@@ -114,6 +114,9 @@ class ChromeCaptionBar : StackPane() {
         stage.maximizedProperty().addListener { _, _, maximized ->
             buttons?.setMaximized(maximized)
         }
+        ops.minimizeOrMaximizeAllowed.addListener { _, _, allowed ->
+            buttons?.setCloseOnly(!allowed)
+        }
 
         rebuildCaptionButtons()
     }
@@ -126,7 +129,9 @@ class ChromeCaptionBar : StackPane() {
         set.minimizeButton.setOnAction { ops.minimize() }
         set.maxRestoreButton.setOnAction { ops.toggleMaximize() }
         set.closeButton.setOnAction { ops.close() }
-        set.maxRestoreButton.disableProperty().bind(stage.resizableProperty().not())
+        set.minimizeButton.disableProperty().bind(ops.minimizeAllowed.not())
+        set.maxRestoreButton.disableProperty().bind(ops.maximizeAllowed.not())
+        set.setCloseOnly(!ops.minimizeOrMaximizeAllowed.get())
         set.setMaximized(stage.isMaximized)
 
         buttons = set

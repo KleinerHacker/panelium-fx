@@ -45,12 +45,19 @@ internal class ChromeCaptionButtons(private val os: ChromeOs) : HBox() {
         spacing = if (os == ChromeOs.MAC) 8.0 else 0.0
         isPickOnBounds = false
 
-        children.setAll(
-            when (os) {
-                ChromeOs.MAC -> listOf(closeButton, minimizeButton, maxRestoreButton)
-                else -> listOf(minimizeButton, maxRestoreButton, closeButton)
-            },
-        )
+        setCloseOnly(false)
+    }
+
+    /**
+     * Shows all buttons in the order of the operating system, or "close" alone, as a window has it that can neither be
+     * minimized nor maximized. The buttons are taken out rather than hidden, so style sheets keep their say.
+     */
+    fun setCloseOnly(closeOnly: Boolean) {
+        val all = when (os) {
+            ChromeOs.MAC -> listOf(closeButton, minimizeButton, maxRestoreButton)
+            else -> listOf(minimizeButton, maxRestoreButton, closeButton)
+        }
+        children.setAll(if (closeOnly) listOf(closeButton) else all)
     }
 
     /** Swaps the max-restore glyph and toggles the `maximized` pseudo-class on that button. */

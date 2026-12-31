@@ -248,6 +248,29 @@ for tests, demos and cross-platform previews:
     </ChromePane>
     ```
 
+#### Locking minimize and maximize
+
+`minimizable` and `maximizable` (both `true` by default) say what the user may do with the window, like
+`Stage.resizable`. A locked action disables its button and its entry of the window menu; with both locked the caption
+bar shows "close" only. A stage that is not resizable cannot be maximized either way. Code may still set
+`Stage.isMaximized` and `Stage.isIconified`.
+
+=== "Kotlin"
+
+    ```kotlin
+    val chrome = PaneliumStage().apply { content = buildRoot() }
+    chrome.chromePane.isMinimizable = false
+    chrome.chromePane.isMaximizable = false
+    ```
+
+=== "FXML"
+
+    ```xml
+    <ChromePane xmlns:fx="http://javafx.com/fxml" minimizable="false" maximizable="false">
+        ...
+    </ChromePane>
+    ```
+
 ### Title position
 
 The default icon always stays at the very leading edge. The default title sits, by

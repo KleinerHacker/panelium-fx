@@ -20,7 +20,7 @@ import org.pcsoft.framework.panelium.chrome.ChromeCaptionBar
 
 /**
  * Routes mouse gestures on the [ChromeCaptionBar] to [WindowOps]: dragging a drag zone moves the
- * window, a primary double-click toggles maximize (resizable stages only) and a secondary click
+ * window, a primary double-click toggles maximize (only where maximizing is allowed) and a secondary click
  * opens the [WindowMenu]. Presses on interactive content or on nodes marked `dragRegion = false`
  * pass through untouched. Installed as an event filter so it runs before the caption's children.
  */
@@ -51,7 +51,7 @@ internal class CaptionDragHandler(
 
             MouseButton.PRIMARY -> {
                 if (event.clickCount == 2) {
-                    if (stage.isResizable) windowOps.toggleMaximize()
+                    if (windowOps.maximizeAllowed.get()) windowOps.toggleMaximize()
                 } else {
                     dragging = true
                     windowOps.startMove(event.screenX, event.screenY)

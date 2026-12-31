@@ -269,6 +269,32 @@ open class ChromePane : Region {
         set(value) = viewModel.shadowEnabled.set(value)
 
     /**
+     * Whether the user may minimize the window through the frame: with the caption button or the window menu.
+     * Defaults to `true`. Like `Stage.resizable` it restricts the user only; setting `Stage.isIconified` stays
+     * possible.
+     *
+     * If the window can neither be minimized nor maximized, the caption bar shows the "close" button only.
+     */
+    fun minimizableProperty(): BooleanProperty = viewModel.minimizable
+
+    var isMinimizable: Boolean
+        get() = viewModel.minimizable.get()
+        set(value) = viewModel.minimizable.set(value)
+
+    /**
+     * Whether the user may maximize the window through the frame: with the caption button, the window menu or a double
+     * click on the caption. Defaults to `true`; a stage that is not resizable cannot be maximized either way. Like
+     * `Stage.resizable` it restricts the user only; setting `Stage.isMaximized` stays possible.
+     *
+     * If the window can neither be minimized nor maximized, the caption bar shows the "close" button only.
+     */
+    fun maximizableProperty(): BooleanProperty = viewModel.maximizable
+
+    var isMaximizable: Boolean
+        get() = viewModel.maximizable.get()
+        set(value) = viewModel.maximizable.set(value)
+
+    /**
      * How the frame border is composed: a flat stroke ([ChromeBorderMode.FLAT], the default) or a
      * raised / sunken bevel. Also settable from CSS via `-panelium-border-mode`; follows
      * [captionOsProperty] until an explicit value wins.
@@ -356,7 +382,7 @@ open class ChromePane : Region {
     fun attachStage(stage: Stage) {
         check(boundStage == null) { "This ChromePane is already attached to a stage." }
         boundStage = stage
-        val ops = WindowOps(stage)
+        val ops = WindowOps(stage, viewModel.minimizable, viewModel.maximizable)
         windowOps = ops
 
         resizeOverlay.attach(stage, ops)

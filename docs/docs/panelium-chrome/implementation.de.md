@@ -256,6 +256,29 @@ plattformübergreifende Vorschauen:
     </ChromePane>
     ```
 
+#### Minimieren und Maximieren sperren
+
+`minimizable` und `maximizable` (beide standardmäßig `true`) legen wie `Stage.resizable` fest, was der Benutzer mit dem
+Fenster tun darf. Eine gesperrte Aktion deaktiviert ihre Schaltfläche und ihren Eintrag im Fenstermenü; sind beide
+gesperrt, zeigt die Titelleiste nur „Schließen“. Eine nicht größenveränderbare `Stage` lässt sich ohnehin nicht
+maximieren. Der Code darf `Stage.isMaximized` und `Stage.isIconified` weiterhin setzen.
+
+=== "Kotlin"
+
+    ```kotlin
+    val chrome = PaneliumStage().apply { content = buildRoot() }
+    chrome.chromePane.isMinimizable = false
+    chrome.chromePane.isMaximizable = false
+    ```
+
+=== "FXML"
+
+    ```xml
+    <ChromePane xmlns:fx="http://javafx.com/fxml" minimizable="false" maximizable="false">
+        ...
+    </ChromePane>
+    ```
+
 ### Titelposition
 
 Das Standardsymbol bleibt stets an der Vorderkante. Der Standardtitel sitzt

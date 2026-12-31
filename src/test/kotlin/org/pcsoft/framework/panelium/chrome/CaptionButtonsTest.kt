@@ -134,6 +134,115 @@ class CaptionButtonsTest : AbstractChromeUiTest() {
         assertTrue(onFx { button(pane, "max-restore").isDisable })
     }
 
+    /** Use case: a window that must not be minimized keeps its three buttons, "minimize" disabled. */
+    @Test
+    fun `minimize button is disabled when the window is not minimizable`() {
+        val (pane, _) = showChromeStage()
+        onFx {
+            pane.captionOs = ChromeOs.WINDOWS
+            pane.isMinimizable = false
+        }
+        pumpFx()
+
+        assertEquals(listOf("minimize", "max-restore", "close"), onFx { buttonRoles(pane) })
+        assertTrue(onFx { button(pane, "minimize").isDisable })
+        assertFalse(onFx { button(pane, "max-restore").isDisable })
+    }
+
+    /** Use case: a resizable window that must not be maximized keeps its buttons, "maximize" disabled. */
+    @Test
+    fun `max-restore button is disabled when the window is not maximizable`() {
+        val (pane, _) = showChromeStage()
+        onFx {
+            pane.captionOs = ChromeOs.WINDOWS
+            pane.isMaximizable = false
+        }
+        pumpFx()
+
+        assertTrue(onFx { button(pane, "max-restore").isDisable })
+        assertFalse(onFx { button(pane, "minimize").isDisable })
+    }
+
+    /**
+     * Use case: a window that can neither be minimized nor maximized shows "close" alone; unlocked again it has all
+     * buttons in the order of the operating system.
+     */
+    @Test
+    fun `only the close button is left when minimize and maximize are locked`() {
+        val (pane, _) = showChromeStage()
+        onFx {
+            pane.captionOs = ChromeOs.WINDOWS
+            pane.isMinimizable = false
+            pane.isMaximizable = false
+        }
+        pumpFx()
+
+        assertEquals(listOf("close"), onFx { buttonRoles(pane) })
+
+        onFx { pane.isMaximizable = true }
+        pumpFx()
+
+        assertEquals(listOf("minimize", "max-restore", "close"), onFx { buttonRoles(pane) })
+    }
+
+    /** Use case: a stage that is not resizable and must not be minimized can only be closed. */
+    @Test
+    fun `a non-resizable window that is not minimizable shows the close button only`() {
+        val (pane, stage) = showChromeStage()
+        onFx {
+            stage.isResizable = false
+            pane.isMinimizable = false
+        }
+        pumpFx()
+
+        assertEquals(listOf("close"), onFx { buttonRoles(pane) })
+    }
+
+    /** Use case: the locks hold for a change of the button layout, for instance to the one of macOS. */
+    @Test
+    fun `the locks survive a change of the operating system layout`() {
+        val (pane, _) = showChromeStage()
+        onFx {
+            pane.isMinimizable = false
+            pane.isMaximizable = false
+            pane.captionOs = ChromeOs.MAC
+        }
+        pumpFx()
+
+        assertEquals(listOf("close"), onFx { buttonRoles(pane) })
+    }
+
+    /** Use case: the frame with a docked menu pane can be locked like the plain one. */
+    @Test
+    fun `menu chrome pane can be locked as well`() {
+        val (pane, _) = showChromeStage(factory = { MenuChromePane() })
+        onFx {
+            pane.isMinimizable = false
+            pane.isMaximizable = false
+        }
+        pumpFx()
+
+        assertEquals(listOf("close"), onFx { buttonRoles(pane) })
+    }
+
+    /** Use case: the locks restrict the user only; the application may still maximize and minimize the stage. */
+    @Test
+    fun `a locked window can still be maximized and minimized by code`() {
+        val (pane, stage) = showChromeStage()
+        onFx {
+            pane.isMinimizable = false
+            pane.isMaximizable = false
+        }
+
+        onFx { stage.isMaximized = true }
+        pumpFx()
+        assertTrue(onFx { stage.isMaximized })
+
+        onFx { stage.isIconified = true }
+        pumpFx()
+        assertTrue(onFx { stage.isIconified })
+    }
+
     private fun buttonBox(pane: ChromePane): Pane =
         onFx { pane.lookupAll(".chrome-caption-buttons").firstOrNull() as? Pane }
             .also { assertNotNull(it, "the caption button box must be in the scene") }!!

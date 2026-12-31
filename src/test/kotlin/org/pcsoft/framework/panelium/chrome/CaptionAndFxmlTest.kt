@@ -123,6 +123,18 @@ class CaptionAndFxmlTest : AbstractChromeUiTest() {
         assertSame(pane, onFx { stage.scene.root })
     }
 
+    /** Use case: a layout locks minimizing and maximizing with attributes of `<ChromePane>`. */
+    @Test
+    fun `ChromePane takes the window locks from FXML`() {
+        val url = javaClass.getResource("/org/pcsoft/framework/panelium/chrome/LockedChromePane.fxml")
+        assertNotNull(url, "the test FXML resource must be on the classpath")
+
+        val pane = onFx { FXMLLoader.load<ChromePane>(url) }
+
+        assertFalse(onFx { pane.isMinimizable })
+        assertFalse(onFx { pane.isMaximizable })
+    }
+
     /**
      * Use case: switching `captionTitlePosition` moves the default title before or after the nodes
      * in `captionLeftItems` within the caption's leading slot, while the default icon stays put at
