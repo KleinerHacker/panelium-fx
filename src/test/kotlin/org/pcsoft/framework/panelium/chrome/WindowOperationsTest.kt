@@ -157,6 +157,50 @@ class WindowOperationsTest : AbstractChromeUiTest() {
     }
 
     /**
+     * Use case: an application that remembers the bounds of the normal state follows the stage and skips the changes of a
+     * maximized one, so the stage has to be marked as maximized before its bounds change.
+     */
+    @Test
+    fun `maximize marks the stage as maximized before its bounds change`() {
+        val (pane, stage) = showChromeStage()
+        val changesWhileNormal = mutableListOf<String>()
+
+        onFx {
+            listOf(stage.xProperty(), stage.yProperty(), stage.widthProperty(), stage.heightProperty())
+                .forEach { property ->
+                    property.addListener { _, _, value ->
+                        if (!stage.isMaximized) changesWhileNormal += "${property.name}=$value"
+                    }
+                }
+            pane.windowOps!!.maximize()
+        }
+        pumpFx()
+
+        assertEquals(emptyList<String>(), changesWhileNormal)
+    }
+
+    /**
+     * Use case: a window is maximized on the stage itself, for instance restored that way at the start of an
+     * application; the frame knows it is maximized, and toggling brings it back to normal.
+     */
+    @Test
+    fun `a maximized state set on the stage counts as maximized and can be toggled back`() {
+        val (pane, stage) = showChromeStage()
+        val ops = pane.windowOps!!
+
+        onFx { stage.isMaximized = true }
+        pumpFx()
+
+        assertTrue(onFx { ops.isMaximized })
+
+        onFx { ops.toggleMaximize() }
+        pumpFx()
+
+        assertFalse(onFx { stage.isMaximized })
+        assertFalse(onFx { ops.isMaximized })
+    }
+
+    /**
      * Use case: entering full screen hides the caption bar entirely; leaving it brings the caption
      * back and shows it again.
      */
