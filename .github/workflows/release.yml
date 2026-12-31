@@ -245,6 +245,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.ref_name }}"
+          # An existing release of this tag (e.g. from an earlier run) is replaced completely, so
+          # title, notes, flags and assets match a freshly created one. The git tag is kept.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::warning::Release $TAG already exists and is replaced."
+            gh release delete "$TAG" --yes
+          fi
           # A SemVer pre-release carries a "-" suffix (e.g. 1.2.0-EP.01); a bare version is final.
           if [[ "$TAG" == *-* ]]; then
             gh release create "$TAG" \
