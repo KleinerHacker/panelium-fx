@@ -251,8 +251,9 @@ jobs:
             echo "::warning::Release $TAG already exists and is replaced."
             gh release delete "$TAG" --yes
           fi
-          # A SemVer pre-release carries a "-" suffix (e.g. 1.2.0-EP.01); a bare version is final.
-          if [[ "$TAG" == *-* ]]; then
+          # Pre-release: every 0.x version (SemVer initial development) and every version with a
+          # "-" suffix (e.g. 1.2.0-EP.01). A bare version from 1.0.0 on is final.
+          if [[ "$TAG" == 0.* || "$TAG" == *-* ]]; then
             gh release create "$TAG" \
               --title "$TAG" \
               --notes "$RELEASE_NOTES" \
