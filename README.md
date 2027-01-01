@@ -32,7 +32,8 @@ entirely with the assistance of artificial intelligence.
   undecorated, transparent windows. See
   [Panelium Chrome docs](docs/docs/panelium-chrome/implementation.md).
 - Window operations on the custom frame: move, edge/corner resize within the stage
-  size constraints, minimize, maximize/restore, full screen, optional drop shadow.
+  size constraints, minimize, maximize/restore (also by dragging the caption of a maximized
+  window), full screen, optional drop shadow.
 - Composable caption bar with leading / center / trailing content slots, a default
   title and icon bound to the `Stage`, and drag vs. interactive hit-testing with a
   per-node drag-region override.
