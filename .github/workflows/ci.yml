@@ -11,6 +11,9 @@ on:
 # "Build" and "Verify" run in parallel; every job inside "Verify" also runs in parallel.
 # "Build" and "Test" run on every operating system on main/master and on Linux only elsewhere
 # (including pull requests).
+# Gradle cache: one cache per job type and operating system, because a cache entry is immutable and
+# a shared one only ever holds what the first finished job downloaded. The daemon is stopped at the
+# end of each job, otherwise its lock files keep Windows from saving the cache.
 # NOTE: panelium-fx is a JavaFX library, not an IntelliJ plugin - the "Verify plugin" and
 # signature stages have no Gradle task and are kept as explicit placeholders.
 
@@ -93,13 +96,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-licences-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-licences-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Check licences
         run: ./gradlew licensee --stacktrace --info
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Verify] Signature --------------------------------------------
   check-signature:
@@ -131,7 +147,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-build-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-build-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         if: runner.os != 'Windows'
@@ -142,6 +168,9 @@ jobs:
 
       - name: Verify plugin
         run: echo "::warning::No plugin verification task defined for this library project."
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Build] Test ------------------------------------------------
   # Tests run a headless JavaFX toolkit (TestFX + Monocle, configured in build.gradle.kts), so no
@@ -165,7 +194,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      # Starts from the cache the build job has just saved, so this cache holds the dependencies of
+      # both; the release workflow restores it for its "build and test" job.
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-test-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-build-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+            gradle-${{ runner.os }}-test-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         if: runner.os != 'Windows'
@@ -184,6 +226,9 @@ jobs:
           name: kover-report-${{ matrix.os }}
           path: build/reports/kover
           if-no-files-found: warn
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Verify] Build and verify MkDocs ---------------------------
   validate-docs:
@@ -208,10 +253,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-docs-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-docs-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build docs
         run: ./gradlew buildDocs --stacktrace --info
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop

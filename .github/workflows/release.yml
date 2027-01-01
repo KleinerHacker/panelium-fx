@@ -15,6 +15,8 @@ on:
 # "Push artifacts" is its own job ("publish") so a failed package upload is visible at a
 # glance instead of hiding in a step of the final job; it is allowed to fail (continue-on-error)
 # so the release notes are still written. "release" runs at the end.
+# Gradle cache: same keys as in ci.yml. A tag run only sees the caches of the default branch, which
+# CI writes, and the ones of its own tag.
 # NOTE: JavaFX library project - "Verify plugin", signing and "marketplace"
 # stages are placeholders until the corresponding Gradle logic exists.
 
@@ -53,7 +55,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-licences-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-licences-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
@@ -63,6 +75,9 @@ jobs:
 
       - name: Create signature
         run: echo "::warning::No signing task defined yet."
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Build] -------------------------------------------------
   build:
@@ -81,7 +96,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      # "build" includes the tests, so this restores the cache of the CI test job.
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-test-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-test-
+            gradle-${{ runner.os }}-build-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         if: runner.os != 'Windows'
@@ -100,6 +127,9 @@ jobs:
           name: libs
           path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [MkDocs] Build ----------------------------------------
   validate-docs:
@@ -123,13 +153,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-docs-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-docs-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build docs
         run: ./gradlew buildDocs --stacktrace --info
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [MkDocs] Deploy -------------------------------------
   # A deployment failure must not fail the release.
@@ -156,7 +199,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-docs-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-docs-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
@@ -173,6 +226,9 @@ jobs:
       - name: Set default docs version
         continue-on-error: true
         run: ./gradlew setDefaultDocs --stacktrace --info
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Release] Push artifacts -----------------------------------
   # Own job so a failed GitHub Packages upload (e.g. 403 on a missing packages: write scope) is
@@ -196,7 +252,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-build-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-build-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
@@ -206,6 +272,9 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ github.token }}
         run: ./gradlew publish -PreleaseVersion="${{ github.ref_name }}" --stacktrace
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Release] Write release ----------------------------------
   release:
