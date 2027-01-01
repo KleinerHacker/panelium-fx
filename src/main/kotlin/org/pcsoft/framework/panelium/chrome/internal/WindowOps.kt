@@ -15,6 +15,7 @@ package org.pcsoft.framework.panelium.chrome.internal
 import javafx.beans.binding.BooleanBinding
 import javafx.beans.binding.BooleanExpression
 import javafx.beans.property.BooleanProperty
+import javafx.application.Platform
 import javafx.beans.property.SimpleBooleanProperty
 import javafx.geometry.Rectangle2D
 import javafx.stage.Screen
@@ -37,6 +38,19 @@ internal enum class ResizeEdge(
     NW(north = true, south = false, east = false, west = true),
     SE(north = false, south = true, east = true, west = false),
     SW(north = false, south = true, east = false, west = true),
+}
+
+/**
+ * The index of the area in [areas] that shows most of [window], or `-1` if none shows any of it.
+ */
+internal fun indexOfLargestOverlap(window: Rectangle2D, areas: List<Rectangle2D>): Int {
+    fun overlap(area: Rectangle2D): Double =
+        (minOf(window.maxX, area.maxX) - maxOf(window.minX, area.minX)).coerceAtLeast(0.0) *
+            (minOf(window.maxY, area.maxY) - maxOf(window.minY, area.minY)).coerceAtLeast(0.0)
+
+    val overlaps = areas.map(::overlap)
+    val best = overlaps.indices.maxByOrNull { overlaps[it] } ?: return -1
+    return if (overlaps[best] > 0.0) best else -1
 }
 
 /**
@@ -69,7 +83,18 @@ internal class WindowOps(
     private var resizeAnchorY = 0.0
     private var resizeOrigin = Rectangle2D(0.0, 0.0, 0.0, 0.0)
 
-    private var restoreBounds: Rectangle2D? = null
+    // The bounds the window has in its normal state, which "restore" goes back to; `null` for a value never known.
+    private var normalX: Double? = null
+    private var normalY: Double? = null
+    private var normalWidth: Double? = null
+    private var normalHeight: Double? = null
+
+    init {
+        listOf(stage.xProperty(), stage.yProperty(), stage.widthProperty(), stage.heightProperty())
+            .forEach { property -> property.addListener { _, _, _ -> followNormalBounds() } }
+        // Before a stage is shown, its bounds are those of the normal state, even if it is to be shown maximized.
+        if (!stage.isShowing || isNormal()) rememberNormalBounds()
+    }
 
     /** Whether the stage is maximized, by this service or from outside. */
     val isMaximized: Boolean
@@ -144,7 +169,7 @@ internal class WindowOps(
 
     fun maximize() {
         if (isMaximized || stage.isFullScreen) return
-        restoreBounds = Rectangle2D(stage.x, stage.y, stage.width, stage.height)
+        if (!stage.isIconified) rememberNormalBounds()
         val bounds = screenForStage().visualBounds
         // Marked first, so that whoever follows the bounds of the normal state skips the ones set below.
         stage.isMaximized = true
@@ -156,28 +181,50 @@ internal class WindowOps(
 
     fun restore() {
         if (!isMaximized) return
-        val previous = restoreBounds
-        restoreBounds = null
+        val x = normalX
+        val y = normalY
+        val width = normalWidth
+        val height = normalHeight
         stage.isMaximized = false
-        // Maximized from outside there are no remembered bounds; the window system brings back its own.
-        if (previous == null) return
-        stage.x = previous.minX
-        stage.y = previous.minY
-        stage.width = previous.width
-        stage.height = previous.height
+        // A value the stage never had in its normal state is left to the window system.
+        x?.let { stage.x = it }
+        y?.let { stage.y = it }
+        width?.let { stage.width = it }
+        height?.let { stage.height = it }
     }
 
     fun close() {
         stage.close()
     }
 
+    private fun followNormalBounds() {
+        if (!stage.isShowing) {
+            rememberNormalBounds()
+        } else if (isNormal()) {
+            // The window system may report the bounds of a window it maximizes before it says that the window is
+            // maximized, so they are taken over only after the whole change has arrived.
+            Platform.runLater { if (isNormal()) rememberNormalBounds() }
+        }
+    }
+
+    private fun isNormal(): Boolean = !stage.isMaximized && !stage.isFullScreen && !stage.isIconified
+
+    private fun rememberNormalBounds() {
+        stage.x.takeIf { it.isFinite() }?.let { normalX = it }
+        stage.y.takeIf { it.isFinite() }?.let { normalY = it }
+        stage.width.takeIf { it.isFinite() }?.let { normalWidth = it }
+        stage.height.takeIf { it.isFinite() }?.let { normalHeight = it }
+    }
+
+    /** The screen that shows most of the window, the primary one if none shows any of it. */
     private fun screenForStage(): Screen {
-        val screens = Screen.getScreensForRectangle(
+        val screens = Screen.getScreens()
+        val window = Rectangle2D(
             stage.x,
             stage.y,
             stage.width.coerceAtLeast(1.0),
             stage.height.coerceAtLeast(1.0),
         )
-        return screens.firstOrNull() ?: Screen.getPrimary()
+        return screens.getOrNull(indexOfLargestOverlap(window, screens.map { it.bounds })) ?: Screen.getPrimary()
     }
 }

@@ -12,6 +12,13 @@ excluded.
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Restoring a window that was maximized through `Stage.isMaximized`, for instance one that starts maximized, returns it
+  to its size and position from before instead of keeping the size of the screen.
+- Restoring no longer jumps to an outdated position after the window was maximized by the operating system.
+- A window that spans two screens is maximized onto the screen that shows most of it.
+
 ## [0.5.2]
 
 ### Added
