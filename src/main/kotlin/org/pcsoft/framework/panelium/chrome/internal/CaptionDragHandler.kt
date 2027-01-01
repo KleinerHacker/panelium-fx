@@ -20,14 +20,17 @@ import org.pcsoft.framework.panelium.chrome.ChromeCaptionBar
 
 /**
  * Routes mouse gestures on the [ChromeCaptionBar] to [WindowOps]: dragging a drag zone moves the
- * window, a primary double-click toggles maximize (only where maximizing is allowed) and a secondary click
+ * window and restores a maximized one first, a primary double-click toggles maximize (only where maximizing is allowed) and a secondary click
  * opens the [WindowMenu]. Presses on interactive content or on nodes marked `dragRegion = false`
  * pass through untouched. Installed as an event filter so it runs before the caption's children.
+ *
+ * [frameInset] gives the transparent margin around the visible frame at the moment it is asked.
  */
 internal class CaptionDragHandler(
     private val captionBar: ChromeCaptionBar,
     private val windowOps: WindowOps,
     private val stage: Stage,
+    private val frameInset: () -> Double,
 ) {
 
     private val windowMenu = WindowMenu(windowOps, stage)
@@ -65,6 +68,11 @@ internal class CaptionDragHandler(
 
     private fun onDragged(event: MouseEvent) {
         if (!dragging) return
+        // A click that trembles must not restore a maximized window; only a real drag does.
+        if (windowOps.isMaximized && !event.isStillSincePress) {
+            // Asked after the restore, which is when the frame has its margin back.
+            windowOps.restoreForMove(event.screenX, event.screenY, frameInset)
+        }
         windowOps.moveTo(event.screenX, event.screenY)
         event.consume()
     }

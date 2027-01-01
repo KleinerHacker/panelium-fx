@@ -12,6 +12,10 @@ excluded.
 
 ## [UNRELEASED]
 
+### Added
+
+- Dragging the caption bar of a maximized window restores it and moves it along with the pointer.
+
 ## [0.5.3]
 
 ### Fixed

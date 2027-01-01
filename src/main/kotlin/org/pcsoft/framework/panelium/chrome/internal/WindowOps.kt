@@ -113,6 +113,25 @@ internal class WindowOps(
         stage.y = moveOriginY + (screenY - moveAnchorY)
     }
 
+    /**
+     * Turns the drag of a maximized window into a move: restores it and places it below the pointer, which keeps its
+     * relative position across the width of the frame and its distance from the top of the frame; [moveTo] moves it
+     * from there. The drag starts where [startMove] was called. Does nothing unless the window is maximized and the
+     * user may restore it.
+     *
+     * @param frameInset gives the transparent margin around the visible frame; asked once the window is restored
+     */
+    fun restoreForMove(screenX: Double, screenY: Double, frameInset: () -> Double = { 0.0 }) {
+        if (!isMaximized || stage.isFullScreen || !maximizeAllowed.get()) return
+        val across = ((moveAnchorX - stage.x) / stage.width).coerceIn(0.0, 1.0)
+        val below = moveAnchorY - stage.y
+        restore()
+        val inset = frameInset()
+        stage.x = screenX - inset - across * (stage.width - 2 * inset)
+        stage.y = screenY - inset - below
+        startMove(screenX, screenY)
+    }
+
     fun startResize(screenX: Double, screenY: Double) {
         resizeAnchorX = screenX
         resizeAnchorY = screenY

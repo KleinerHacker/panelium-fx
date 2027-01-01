@@ -57,6 +57,62 @@ class WindowOperationsTest : AbstractChromeUiTest() {
     }
 
     /**
+     * Use case: the user drags the caption of a maximized window. It gets its normal size back below the pointer,
+     * which keeps its relative place in the caption, and follows the pointer from there.
+     */
+    @Test
+    fun `dragging a maximized window restores it below the pointer`() {
+        val (pane, stage) = showChromeStage()
+        val ops = pane.windowOps!!
+        val width = onFx { stage.width }
+        val height = onFx { stage.height }
+        onFx { ops.maximize() }
+        pumpFx()
+        val pressX = onFx { stage.x + stage.width * 0.25 }
+        val pressY = onFx { stage.y + 10.0 }
+
+        onFx {
+            ops.startMove(pressX, pressY)
+            ops.restoreForMove(pressX + 40.0, pressY + 30.0)
+        }
+
+        assertFalse(onFx { stage.isMaximized })
+        assertEquals(width, onFx { stage.width }, 0.5)
+        assertEquals(height, onFx { stage.height }, 0.5)
+        assertEquals(pressX + 40.0 - width * 0.25, onFx { stage.x }, 0.5)
+        assertEquals(pressY + 30.0 - 10.0, onFx { stage.y }, 0.5)
+
+        val x = onFx { stage.x }
+        val y = onFx { stage.y }
+        onFx { ops.moveTo(pressX + 60.0, pressY + 45.0) }
+        assertEquals(x + 20.0, onFx { stage.x }, 0.5)
+        assertEquals(y + 15.0, onFx { stage.y }, 0.5)
+    }
+
+    /**
+     * Use case: a maximized window whose user must not maximize or restore it stays where it is when it is dragged.
+     */
+    @Test
+    fun `dragging does not restore a window that is not maximizable`() {
+        val (pane, stage) = showChromeStage()
+        val ops = pane.windowOps!!
+        onFx {
+            ops.maximize()
+            pane.isMaximizable = false
+        }
+        pumpFx()
+        val width = onFx { stage.width }
+
+        onFx {
+            ops.startMove(200.0, 10.0)
+            ops.restoreForMove(240.0, 60.0)
+        }
+
+        assertTrue(onFx { stage.isMaximized })
+        assertEquals(width, onFx { stage.width }, 0.5)
+    }
+
+    /**
      * Use case: dragging the east edge widens the window; dragging past the minimum width clamps
      * the width at `Stage.minWidth` instead of collapsing the window.
      */

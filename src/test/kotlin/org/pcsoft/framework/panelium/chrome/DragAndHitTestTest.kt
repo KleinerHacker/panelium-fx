@@ -20,6 +20,7 @@ import javafx.scene.input.PickResult
 import javafx.scene.layout.Pane
 import javafx.scene.layout.Region
 import javafx.stage.Window
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -30,8 +31,8 @@ import org.pcsoft.framework.panelium.chrome.support.AbstractChromeUiTest
 /**
  * Covers the caption drag / hit-test model: a plain caption background is a drag zone while an
  * interactive control passes through, the explicit `dragRegion` override wins over the heuristic,
- * a primary double-click on the caption maximizes the window and a secondary click opens the
- * window system menu.
+ * a primary double-click on the caption maximizes the window, dragging it restores a maximized window
+ * and a secondary click opens the window system menu.
  */
 class DragAndHitTestTest : AbstractChromeUiTest() {
 
@@ -155,6 +156,76 @@ class DragAndHitTestTest : AbstractChromeUiTest() {
         assertFalse(items[6].isDisable)
 
         onFx { menu.hide() }
+    }
+
+    /**
+     * Use case: the user grabs the title bar of a maximized window and pulls. The window is restored with its normal
+     * size, hangs below the pointer and moves on with it.
+     */
+    @Test
+    fun `dragging the caption of a maximized window restores and moves it`() {
+        val (pane, stage) = showChromeStage()
+        val captionBar = pane.captionBar
+        val width = onFx { stage.width }
+        onFx { pane.windowOps!!.maximize() }
+        pumpFx()
+        val pressX = onFx { stage.x + stage.width / 2 }
+        val pressY = onFx { stage.y + 12.0 }
+
+        onFx {
+            fireCaptionMouse(captionBar, MouseEvent.MOUSE_PRESSED, pressX, pressY, still = true)
+            fireCaptionMouse(captionBar, MouseEvent.MOUSE_DRAGGED, pressX, pressY + 40.0, still = false)
+        }
+        pumpFx()
+
+        assertFalse(onFx { stage.isMaximized })
+        assertEquals(width, onFx { stage.width }, 0.5)
+        // Grabbed in the middle, so the middle of the window stays below the pointer.
+        assertEquals(pressX - width / 2, onFx { stage.x }, 0.5)
+        val top = onFx { stage.y }
+        assertTrue(top <= pressY + 40.0 - 12.0 && top > pressY - 40.0, "the caption stays at the pointer: $top")
+
+        onFx { fireCaptionMouse(captionBar, MouseEvent.MOUSE_DRAGGED, pressX + 25.0, pressY + 55.0, still = false) }
+        assertEquals(pressX + 25.0 - width / 2, onFx { stage.x }, 0.5)
+        assertEquals(top + 15.0, onFx { stage.y }, 0.5)
+    }
+
+    /**
+     * Use case: the pointer trembles while the caption of a maximized window is clicked. That is no drag, so the
+     * window stays maximized.
+     */
+    @Test
+    fun `a trembling click does not restore a maximized window`() {
+        val (pane, stage) = showChromeStage()
+        onFx { pane.windowOps!!.maximize() }
+        pumpFx()
+
+        onFx {
+            fireCaptionMouse(pane.captionBar, MouseEvent.MOUSE_PRESSED, 200.0, 12.0, still = true)
+            fireCaptionMouse(pane.captionBar, MouseEvent.MOUSE_DRAGGED, 201.0, 12.0, still = true)
+        }
+        pumpFx()
+
+        assertTrue(onFx { stage.isMaximized })
+    }
+
+    private fun fireCaptionMouse(
+        captionBar: javafx.scene.Node,
+        type: javafx.event.EventType<MouseEvent>,
+        screenX: Double,
+        screenY: Double,
+        still: Boolean,
+    ) {
+        val event = MouseEvent(
+            type,
+            12.0, 8.0, screenX, screenY,
+            MouseButton.PRIMARY, 1,
+            false, false, false, false,
+            true, false, false,
+            false, false, still,
+            PickResult(captionBar, 12.0, 8.0),
+        )
+        captionBar.fireEvent(event)
     }
 
     private fun fireCaptionClick(captionBar: javafx.scene.Node, button: MouseButton, clickCount: Int) {

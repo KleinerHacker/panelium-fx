@@ -387,7 +387,7 @@ open class ChromePane : Region {
 
         resizeOverlay.attach(stage, ops)
 
-        CaptionDragHandler(captionBar, ops, stage).install()
+        CaptionDragHandler(captionBar, ops, stage) { shadowInset }.install()
         captionBar.bindStage(stage)
         captionBar.installCaptionButtons(ops, stage)
 
