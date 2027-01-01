@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/"/>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3de/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/menu-pane/customize-styles/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/menu-pane/customize-styles/"/>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3de/menu-pane/customize-styles/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/menu-pane/implementation/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/menu-pane/implementation/"/>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3de/menu-pane/implementation/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/panelium-chrome/customize-styles/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/panelium-chrome/customize-styles/"/>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3de/panelium-chrome/customize-styles/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/panelium-chrome/implementation/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/panelium-chrome/implementation/"/>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3de/panelium-chrome/implementation/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/de/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/de/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/de/menu-pane/customize-styles/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/de/menu-pane/customize-styles/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3menu-pane/customize-styles/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/de/menu-pane/implementation/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/de/menu-pane/implementation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3menu-pane/implementation/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/de/panelium-chrome/customize-styles/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/de/panelium-chrome/customize-styles/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3panelium-chrome/customize-styles/"/>
+    </url>
+    <url>
+        <loc>https://kleinerhacker.github.io/panelium-fx/0.5.3/de/panelium-chrome/implementation/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="de" href="https://kleinerhacker.github.io/panelium-fx/0.5.3/de/panelium-chrome/implementation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://kleinerhacker.github.io/panelium-fx/0.5.3panelium-chrome/implementation/"/>
+    </url>
+</urlset>
