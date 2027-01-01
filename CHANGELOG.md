@@ -12,6 +12,8 @@ excluded.
 
 ## [UNRELEASED]
 
+## [0.5.3]
+
 ### Fixed
 
 - Restoring a window that was maximized through `Stage.isMaximized`, for instance one that starts maximized, returns it

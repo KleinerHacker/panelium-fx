@@ -12,7 +12,7 @@ Die Artefakte werden auf Maven Central unter der Gruppe `org.pcsoft.framework` v
 
     ```kotlin
     dependencies {
-        implementation("org.pcsoft.framework:panelium:0.5.2")
+        implementation("org.pcsoft.framework:panelium:0.5.3")
     }
     ```
 
@@ -22,7 +22,7 @@ Die Artefakte werden auf Maven Central unter der Gruppe `org.pcsoft.framework` v
     <dependency>
         <groupId>org.pcsoft.framework</groupId>
         <artifactId>panelium</artifactId>
-        <version>0.5.2</version>
+        <version>0.5.3</version>
     </dependency>
     ```
 
