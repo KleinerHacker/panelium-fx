@@ -12,11 +12,17 @@
 
 package org.pcsoft.framework.panelium.chrome
 
+import javafx.geometry.Rectangle2D
+import javafx.scene.Scene
+import javafx.scene.control.Button
+import javafx.scene.layout.Region
+import javafx.stage.Stage
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.pcsoft.framework.panelium.chrome.internal.ResizeEdge
+import org.pcsoft.framework.panelium.chrome.internal.indexOfLargestOverlap
 import org.pcsoft.framework.panelium.chrome.support.AbstractChromeUiTest
 
 /**
@@ -198,6 +204,140 @@ class WindowOperationsTest : AbstractChromeUiTest() {
 
         assertFalse(onFx { stage.isMaximized })
         assertFalse(onFx { ops.isMaximized })
+    }
+
+    /**
+     * Use case: an application was closed maximized and starts that way again: it gives the window its normal bounds
+     * and the maximized state before showing it. "Restore" of the caption bar brings the window back to these bounds.
+     */
+    @Test
+    fun `a window shown maximized is restored to the bounds it was given before`() {
+        val (pane, stage) = showMaximizedStage {
+            x = 120.0
+            y = 90.0
+            width = 480.0
+            height = 320.0
+        }
+
+        onFx { (pane.lookup(".chrome-button.max-restore") as Button).fire() }
+        pumpFx()
+
+        assertFalse(onFx { stage.isMaximized })
+        assertBounds(stage, 120.0, 90.0, 480.0, 320.0)
+    }
+
+    /**
+     * Use case: the window is shown maximized with a remembered size but no position, as after a screen was removed;
+     * restoring it brings back the size.
+     */
+    @Test
+    fun `a window shown maximized without a position is restored to its size`() {
+        val (pane, stage) = showMaximizedStage {
+            width = 480.0
+            height = 320.0
+        }
+
+        onFx { pane.windowOps!!.restore() }
+        pumpFx()
+
+        assertEquals(480.0, onFx { stage.width }, 0.5)
+        assertEquals(320.0, onFx { stage.height }, 0.5)
+    }
+
+    /**
+     * Use case: the window system maximizes a shown window, for instance with a key of the system, and reports the new
+     * bounds before the maximized state; restoring returns to the bounds from before.
+     */
+    @Test
+    fun `bounds reported before the maximized state do not replace the normal ones`() {
+        val (pane, stage) = showChromeStage()
+
+        onFx {
+            stage.x = 0.0
+            stage.y = 0.0
+            stage.width = 900.0
+            stage.height = 700.0
+            stage.isMaximized = true
+        }
+        pumpFx()
+        onFx { pane.windowOps!!.restore() }
+        pumpFx()
+
+        assertBounds(stage, 120.0, 90.0, 480.0, 320.0)
+    }
+
+    /**
+     * Use case: the window was maximized by the frame, restored by the window system, moved and resized, and then
+     * maximized by the window system; restoring returns to where it was last, not to where it was first.
+     */
+    @Test
+    fun `restore returns to the latest bounds after a later maximize from outside`() {
+        val (pane, stage) = showChromeStage()
+        val ops = pane.windowOps!!
+
+        onFx { ops.maximize() }
+        pumpFx()
+        onFx { stage.isMaximized = false }
+        pumpFx()
+        onFx {
+            stage.x = 200.0
+            stage.y = 150.0
+            stage.width = 500.0
+            stage.height = 300.0
+        }
+        pumpFx()
+        onFx { stage.isMaximized = true }
+        pumpFx()
+        onFx { ops.restore() }
+        pumpFx()
+
+        assertBounds(stage, 200.0, 150.0, 500.0, 300.0)
+    }
+
+    /**
+     * Use case: a window spanning two screens is maximized onto the one that shows most of it.
+     */
+    @Test
+    fun `the screen showing most of the window wins`() {
+        val screens = listOf(Rectangle2D(0.0, 0.0, 1000.0, 800.0), Rectangle2D(1000.0, 0.0, 1000.0, 800.0))
+
+        assertEquals(1, indexOfLargestOverlap(Rectangle2D(900.0, 100.0, 500.0, 300.0), screens))
+        assertEquals(0, indexOfLargestOverlap(Rectangle2D(600.0, 100.0, 500.0, 300.0), screens))
+    }
+
+    /**
+     * Use case: a window that is on no screen at all has no screen of its own, so the primary one is used.
+     */
+    @Test
+    fun `a window outside of every screen overlaps none`() {
+        val screens = listOf(Rectangle2D(0.0, 0.0, 1000.0, 800.0))
+
+        assertEquals(-1, indexOfLargestOverlap(Rectangle2D(5000.0, 5000.0, 500.0, 300.0), screens))
+        assertEquals(-1, indexOfLargestOverlap(Rectangle2D(100.0, 100.0, 500.0, 300.0), emptyList()))
+    }
+
+    /** Shows a framed stage that gets its bounds from [place] and the maximized state before it is shown. */
+    private fun showMaximizedStage(place: Stage.() -> Unit): ChromeStage {
+        val shown = onFx {
+            val pane = ChromePane(Region())
+            val stage = Stage()
+            stage.scene = Scene(pane)
+            pane.attachStage(stage)
+            stage.place()
+            stage.isMaximized = true
+            stage.show()
+            ChromeStage(pane, stage)
+        }
+        trackStage(shown.stage)
+        pumpFx()
+        return shown
+    }
+
+    private fun assertBounds(stage: Stage, x: Double, y: Double, width: Double, height: Double) {
+        assertEquals(x, onFx { stage.x }, 0.5, "x")
+        assertEquals(y, onFx { stage.y }, 0.5, "y")
+        assertEquals(width, onFx { stage.width }, 0.5, "width")
+        assertEquals(height, onFx { stage.height }, 0.5, "height")
     }
 
     /**
