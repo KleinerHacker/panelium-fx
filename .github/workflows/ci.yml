@@ -9,6 +9,11 @@ on:
 #   [Build]  Build -> Test -> Verify plugin
 #   [Verify] Licences / Signature / Build and verify MkDocs
 # "Build" and "Verify" run in parallel; every job inside "Verify" also runs in parallel.
+# "Build" and "Test" run on every operating system on main/master and on Linux only elsewhere
+# (including pull requests).
+# Gradle cache: one cache per job type and operating system, because a cache entry is immutable and
+# a shared one only ever holds what the first finished job downloaded. The daemon is stopped at the
+# end of each job, otherwise its lock files keep Windows from saving the cache.
 # NOTE: panelium-fx is a JavaFX library, not an IntelliJ plugin - the "Verify plugin" and
 # signature stages have no Gradle task and are kept as explicit placeholders.
 
@@ -20,12 +25,14 @@ jobs:
   # code    -> build, test, licences
   # docs    -> validate-docs
   # .github -> everything
+  # It also selects the operating systems for build and test.
   changes:
     runs-on: ubuntu-latest
 
     outputs:
       code: ${{ steps.filter.outputs.code }}
       docs: ${{ steps.filter.outputs.docs }}
+      os: ${{ (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]' }}
 
     steps:
       - name: Checkout repository
@@ -89,13 +96,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-licences-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-licences-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Check licences
         run: ./gradlew licensee --stacktrace --info
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Verify] Signature --------------------------------------------
   check-signature:
@@ -109,9 +129,14 @@ jobs:
 
   # ----- [Build] Build -------------------------------------------------
   build:
-    runs-on: ubuntu-latest
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.os) }}
 
     steps:
       - name: Checkout repository
@@ -122,9 +147,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-build-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-build-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
+        if: runner.os != 'Windows'
         run: chmod +x ./gradlew
 
       - name: Build
@@ -133,9 +169,12 @@ jobs:
       - name: Verify plugin
         run: echo "::warning::No plugin verification task defined for this library project."
 
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
+
   # ----- [Build] Test ------------------------------------------------
   # Tests run a headless JavaFX toolkit (TestFX + Monocle, configured in build.gradle.kts), so no
-  # display server is needed; they are still exercised on every host family.
+  # display server is needed; on main/master they are exercised on every host family.
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -144,8 +183,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS is switched off for now; re-add macos-latest to run the suite there again.
-        os: [ ubuntu-latest, windows-latest ] # , macos-latest ]
+        os: ${{ fromJSON(needs.changes.outputs.os) }}
 
     steps:
       - name: Checkout repository
@@ -156,7 +194,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      # Starts from the cache the build job has just saved, so this cache holds the dependencies of
+      # both; the release workflow restores it for its "build and test" job.
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-test-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-build-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+            gradle-${{ runner.os }}-test-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         if: runner.os != 'Windows'
@@ -175,6 +226,9 @@ jobs:
           name: kover-report-${{ matrix.os }}
           path: build/reports/kover
           if-no-files-found: warn
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
 
   # ----- [Verify] Build and verify MkDocs ---------------------------
   validate-docs:
@@ -199,10 +253,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-docs-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-docs-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build docs
         run: ./gradlew buildDocs --stacktrace --info
+
+      - name: Stop Gradle daemon
+        run: ./gradlew --stop
