@@ -9,6 +9,8 @@ on:
 #   [Build]  Build -> Test -> Verify plugin
 #   [Verify] Licences / Signature / Build and verify MkDocs
 # "Build" and "Verify" run in parallel; every job inside "Verify" also runs in parallel.
+# "Build" and "Test" run on every operating system on main/master and on Linux only elsewhere
+# (including pull requests).
 # NOTE: panelium-fx is a JavaFX library, not an IntelliJ plugin - the "Verify plugin" and
 # signature stages have no Gradle task and are kept as explicit placeholders.
 
@@ -20,12 +22,14 @@ jobs:
   # code    -> build, test, licences
   # docs    -> validate-docs
   # .github -> everything
+  # It also selects the operating systems for build and test.
   changes:
     runs-on: ubuntu-latest
 
     outputs:
       code: ${{ steps.filter.outputs.code }}
       docs: ${{ steps.filter.outputs.docs }}
+      os: ${{ (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]' }}
 
     steps:
       - name: Checkout repository
@@ -109,9 +113,14 @@ jobs:
 
   # ----- [Build] Build -------------------------------------------------
   build:
-    runs-on: ubuntu-latest
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.os) }}
 
     steps:
       - name: Checkout repository
@@ -125,6 +134,7 @@ jobs:
           cache: gradle
 
       - name: Make Gradle wrapper executable
+        if: runner.os != 'Windows'
         run: chmod +x ./gradlew
 
       - name: Build
@@ -135,7 +145,7 @@ jobs:
 
   # ----- [Build] Test ------------------------------------------------
   # Tests run a headless JavaFX toolkit (TestFX + Monocle, configured in build.gradle.kts), so no
-  # display server is needed; they are still exercised on every host family.
+  # display server is needed; on main/master they are exercised on every host family.
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -144,8 +154,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS is switched off for now; re-add macos-latest to run the suite there again.
-        os: [ ubuntu-latest, windows-latest ] # , macos-latest ]
+        os: ${{ fromJSON(needs.changes.outputs.os) }}
 
     steps:
       - name: Checkout repository

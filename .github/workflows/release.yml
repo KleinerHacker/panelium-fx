@@ -72,8 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS is switched off for now; re-add macos-latest to build there again.
-        os: [ ubuntu-latest, windows-latest ] # , macos-latest ]
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
 
     steps:
       - uses: actions/checkout@v7
